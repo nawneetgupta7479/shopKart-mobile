@@ -11,7 +11,7 @@ import { Image } from "expo-image";
 import { useState } from "react";
 import { ActivityIndicator, Alert, ScrollView, Text, TouchableOpacity, View } from "react-native";
 
-import * as Sentry from "@sentry/react-native";
+
 
 const CartScreen = () => {
   const api = useApi();
@@ -91,12 +91,7 @@ const CartScreen = () => {
   const handleProceedWithPayment = async (selectedAddress: Address) => {
     setAddressModalVisible(false);
 
-    // log chechkout initiated
-    Sentry.logger.info("Checkout initiated", {
-      itemCount: cartItemCount,
-      total: total.toFixed(2),
-      city: selectedAddress.city,
-    });
+
 
     try {
       setPaymentLoading(true);
@@ -120,12 +115,7 @@ const CartScreen = () => {
       });
 
       if (initError) {
-        Sentry.logger.error("Payment sheet init failed", {
-          errorCode: initError.code,
-          errorMessage: initError.message,
-          cartTotal: total,
-          itemCount: cartItems.length,
-        });
+    
 
         Alert.alert("Error", initError.message);
         setPaymentLoading(false);
@@ -136,19 +126,10 @@ const CartScreen = () => {
       const { error: presentError } = await presentPaymentSheet();
 
       if (presentError) {
-        Sentry.logger.error("Payment cancelled", {
-          errorCode: presentError.code,
-          errorMessage: presentError.message,
-          cartTotal: total,
-          itemCount: cartItems.length,
-        });
-
+      
         Alert.alert("Payment cancelled", presentError.message);
       } else {
-        Sentry.logger.info("Payment successful", {
-          total: total.toFixed(2),
-          itemCount: cartItems.length,
-        });
+       
 
         Alert.alert("Success", "Your payment was successful! Your order is being processed.", [
           { text: "OK", onPress: () => {} },
@@ -156,11 +137,7 @@ const CartScreen = () => {
         clearCart();
       }
     } catch (error) {
-      Sentry.logger.error("Payment failed", {
-        error: error instanceof Error ? error.message : "Unknown error",
-        cartTotal: total,
-        itemCount: cartItems.length,
-      });
+     
 
       Alert.alert("Error", "Failed to process payment");
     } finally {

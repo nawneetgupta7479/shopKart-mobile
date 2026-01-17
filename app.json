@@ -40,13 +40,8 @@
             "backgroundColor": "#000000"
           }
         }
-      ],
-      [
-        "@sentry/react-native/expo",
-        {
-           "disableAutoUpload": true
-        }
       ]
+     
     ],
     "experiments": {
       "typedRoutes": true,
