@@ -7,28 +7,28 @@ module.exports = {
     extend: {
       colors: {
         primary: {
-          DEFAULT: "#3B82F6", // blue-500
-          light: "#60A5FA", // blue-400
-          dark: "#2563EB", // blue-600
+          DEFAULT: "#1DB954", // spotify green
+          light: "#1ED760",
+          dark: "#1AA34A",
         },
         background: {
-          DEFAULT: "#FFFFFF", // white
-          light: "#F8FAFC", // slate-50
-          lighter: "#F1F5F9", // slate-100
+          DEFAULT: "#121212", // dark background
+          light: "#181818",
+          lighter: "#282828",
         },
         surface: {
-          DEFAULT: "#F1F5F9", // slate-100
-          light: "#E2E8F0", // slate-200
+          DEFAULT: "#282828",
+          light: "#3E3E3E",
         },
         text: {
-          primary: "#1E293B", // slate-800
-          secondary: "#64748B", // slate-500
-          tertiary: "#94A3B8", // slate-400
+          primary: "#FFFFFF",
+          secondary: "#B3B3B3",
+          tertiary: "#6A6A6A",
         },
         accent: {
-          DEFAULT: "#3B82F6", // blue-500
-          red: "#EF4444", // red-500
-          yellow: "#F59E0B", // amber-500
+          DEFAULT: "#1DB954",
+          red: "#F44336",
+          yellow: "#FFC107",
         },
       },
     },

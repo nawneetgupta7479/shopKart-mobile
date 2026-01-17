@@ -3,14 +3,15 @@ import useWishlist from "@/hooks/useWishlist";
 import { Product } from "@/types";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
+import { useState } from "react";
 import {
-  View,
-  Text,
-  FlatList,
-  TouchableOpacity,
-  Image,
   ActivityIndicator,
   Alert,
+  FlatList,
+  Image,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 
 interface ProductsGridProps {
@@ -20,90 +21,107 @@ interface ProductsGridProps {
 }
 
 const ProductsGrid = ({ products, isLoading, isError }: ProductsGridProps) => {
-  const { isInWishlist, toggleWishlist, isAddingToWishlist, isRemovingFromWishlist } =
-    useWishlist();
+  const { isInWishlist, toggleWishlist } = useWishlist();
+  const { addToCart } = useCart();
 
-  const { isAddingToCart, addToCart } = useCart();
+  // Track loading state per product
+  const [addingToCartId, setAddingToCartId] = useState<string | null>(null);
+  const [togglingWishlistId, setTogglingWishlistId] = useState<string | null>(null);
 
   const handleAddToCart = (productId: string, productName: string) => {
+    setAddingToCartId(productId);
     addToCart(
       { productId, quantity: 1 },
       {
         onSuccess: () => {
           Alert.alert("Success", `${productName} added to cart!`);
+          setAddingToCartId(null);
         },
         onError: (error: any) => {
           Alert.alert("Error", error?.response?.data?.error || "Failed to add to cart");
+          setAddingToCartId(null);
         },
       }
     );
   };
 
-  const renderProduct = ({ item: product }: { item: Product }) => (
-    <TouchableOpacity
-      className="bg-surface rounded-3xl overflow-hidden mb-3"
-      style={{ width: "48%" }}
-      activeOpacity={0.8}
-      onPress={() => router.push(`/product/${product._id}`)}
-    >
-      <View className="relative">
-        <Image
-          source={{ uri: product.images[0] }}
-          className="w-full h-44 bg-background-lighter"
-          resizeMode="cover"
-        />
+  const handleToggleWishlist = (productId: string) => {
+    setTogglingWishlistId(productId);
+    toggleWishlist(productId);
+    // Reset after a short delay since toggleWishlist doesn't have callbacks
+    setTimeout(() => setTogglingWishlistId(null), 1000);
+  };
 
-        <TouchableOpacity
-          className="absolute top-3 right-3 bg-black/30 backdrop-blur-xl p-2 rounded-full"
-          activeOpacity={0.7}
-          onPress={() => toggleWishlist(product._id)}
-          disabled={isAddingToWishlist || isRemovingFromWishlist}
-        >
-          {isAddingToWishlist || isRemovingFromWishlist ? (
-            <ActivityIndicator size="small" color="#FFFFFF" />
-          ) : (
-            <Ionicons
-              name={isInWishlist(product._id) ? "heart" : "heart-outline"}
-              size={18}
-              color={isInWishlist(product._id) ? "#FF6B6B" : "#FFFFFF"}
-            />
-          )}
-        </TouchableOpacity>
-      </View>
+  const renderProduct = ({ item: product }: { item: Product }) => {
+    const isAddingThisToCart = addingToCartId === product._id;
+    const isTogglingThisWishlist = togglingWishlistId === product._id;
 
-      <View className="p-3">
-        <Text className="text-text-secondary text-xs mb-1">{product.category}</Text>
-        <Text className="text-text-primary font-bold text-sm mb-2" numberOfLines={2}>
-          {product.name}
-        </Text>
-
-        <View className="flex-row items-center mb-2">
-          <Ionicons name="star" size={12} color="#FFC107" />
-          <Text className="text-text-primary text-xs font-semibold ml-1">
-            {product.averageRating.toFixed(1)}
-          </Text>
-          <Text className="text-text-secondary text-xs ml-1">({product.totalReviews})</Text>
-        </View>
-
-        <View className="flex-row items-center justify-between">
-          <Text className="text-primary font-bold text-lg">${product.price.toFixed(2)}</Text>
+    return (
+      <TouchableOpacity
+        className="bg-surface rounded-3xl overflow-hidden mb-3"
+        style={{ width: "48%" }}
+        activeOpacity={0.8}
+        onPress={() => router.push(`/product/${product._id}`)}
+      >
+        <View className="relative">
+          <Image
+            source={{ uri: product.images[0] }}
+            className="w-full h-44 bg-background-lighter"
+            resizeMode="cover"
+          />
 
           <TouchableOpacity
-            className="bg-primary rounded-full w-8 h-8 items-center justify-center"
+            className="absolute top-3 right-3 bg-black/30 backdrop-blur-xl p-2 rounded-full"
             activeOpacity={0.7}
-            onPress={() => handleAddToCart(product._id, product.name)}
-            disabled={isAddingToCart}
+            onPress={() => handleToggleWishlist(product._id)}
+            disabled={isTogglingThisWishlist}
           >
-            {isAddingToCart ? (
-              <ActivityIndicator size="small" color="#121212" />
+            {isTogglingThisWishlist ? (
+              <ActivityIndicator size="small" color="#FFFFFF" />
             ) : (
-              <Ionicons name="add" size={18} color="#121212" />
+              <Ionicons
+                name={isInWishlist(product._id) ? "heart" : "heart-outline"}
+                size={18}
+                color={isInWishlist(product._id) ? "#FF6B6B" : "#FFFFFF"}
+              />
             )}
           </TouchableOpacity>
         </View>
-      </View>
-    </TouchableOpacity>
-  );
+
+        <View className="p-3">
+          <Text className="text-text-secondary text-xs mb-1">{product.category}</Text>
+          <Text className="text-text-primary font-bold text-sm mb-2" numberOfLines={2}>
+            {product.name}
+          </Text>
+
+          <View className="flex-row items-center mb-2">
+            <Ionicons name="star" size={12} color="#FFC107" />
+            <Text className="text-text-primary text-xs font-semibold ml-1">
+              {product.averageRating.toFixed(1)}
+            </Text>
+            <Text className="text-text-secondary text-xs ml-1">({product.totalReviews})</Text>
+          </View>
+
+          <View className="flex-row items-center justify-between">
+            <Text className="text-primary font-bold text-lg">${product.price.toFixed(2)}</Text>
+
+            <TouchableOpacity
+              className="bg-primary rounded-full w-8 h-8 items-center justify-center"
+              activeOpacity={0.7}
+              onPress={() => handleAddToCart(product._id, product.name)}
+              disabled={isAddingThisToCart}
+            >
+              {isAddingThisToCart ? (
+                <ActivityIndicator size="small" color="#121212" />
+              ) : (
+                <Ionicons name="add" size={18} color="#121212" />
+              )}
+            </TouchableOpacity>
+          </View>
+        </View>
+      </TouchableOpacity>
+    );
+  };
 
   if (isLoading) {
     return (

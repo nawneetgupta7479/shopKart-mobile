@@ -22,7 +22,7 @@ function OrdersScreen() {
     setShowRatingModal(true);
     setSelectedOrder(order);
 
-    // init ratings for all product to 0 - resettin the state for each product
+    // init ratings for all product to 0 - resetting the state for each product
     const initialRatings: { [key: string]: number } = {};
     order.orderItems.forEach((item) => {
       const productId = item.product._id;
@@ -61,6 +61,10 @@ function OrdersScreen() {
     }
   };
 
+  const handleOrderPress = (orderId: string) => {
+    router.push(`/(profile)/order/${orderId}` as any);
+  };
+
   return (
     <SafeScreen>
       {/* Header */}
@@ -89,7 +93,12 @@ function OrdersScreen() {
               const firstImage = order.orderItems[0]?.image || "";
 
               return (
-                <View key={order._id} className="bg-surface rounded-3xl p-5 mb-4">
+                <TouchableOpacity
+                  key={order._id}
+                  className="bg-surface rounded-3xl p-5 mb-4"
+                  activeOpacity={0.8}
+                  onPress={() => handleOrderPress(order._id)}
+                >
                   <View className="flex-row mb-4">
                     <View className="relative">
                       <Image
@@ -109,9 +118,12 @@ function OrdersScreen() {
                     </View>
 
                     <View className="flex-1 ml-4">
-                      <Text className="text-text-primary font-bold text-base mb-1">
-                        Order #{order._id.slice(-8).toUpperCase()}
-                      </Text>
+                      <View className="flex-row items-center justify-between">
+                        <Text className="text-text-primary font-bold text-base mb-1">
+                          Order #{order._id.slice(-8).toUpperCase()}
+                        </Text>
+                        <Ionicons name="chevron-forward" size={20} color="#666" />
+                      </View>
                       <Text className="text-text-secondary text-sm mb-2">
                         {formatDate(order.createdAt)}
                       </Text>
@@ -130,7 +142,7 @@ function OrdersScreen() {
                   </View>
 
                   {/* ORDER ITEMS SUMMARY */}
-                  {order.orderItems.map((item, index) => (
+                  {order.orderItems.map((item) => (
                     <Text
                       key={item._id}
                       className="text-text-secondary text-sm flex-1"
@@ -140,7 +152,7 @@ function OrdersScreen() {
                     </Text>
                   ))}
 
-                  <View className="border-t border-background-lighter pt-3 flex-row justify-between items-center">
+                  <View className="border-t border-background-lighter pt-3 mt-2 flex-row justify-between items-center">
                     <View>
                       <Text className="text-text-secondary text-xs mb-1">{totalItems} items</Text>
                       <Text className="text-primary font-bold text-xl">
@@ -158,7 +170,10 @@ function OrdersScreen() {
                         <TouchableOpacity
                           className="bg-primary px-5 py-3 rounded-full flex-row items-center"
                           activeOpacity={0.7}
-                          onPress={() => handleOpenRating(order)}
+                          onPress={(e) => {
+                            e.stopPropagation();
+                            handleOpenRating(order);
+                          }}
                         >
                           <Ionicons name="star" size={18} color="#121212" />
                           <Text className="text-background font-bold text-sm ml-2">
@@ -167,7 +182,7 @@ function OrdersScreen() {
                         </TouchableOpacity>
                       ))}
                   </View>
-                </View>
+                </TouchableOpacity>
               );
             })}
           </View>

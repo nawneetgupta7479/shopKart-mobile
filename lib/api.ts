@@ -5,6 +5,8 @@ import { useEffect } from "react";
 
 // localhost will work in simulator
 const API_URL = "https://e-commerce-backend-i887.onrender.com/api";
+// const API_URL = "http://10.0.2.2:3000/api";
+
 
 // prod url will work in your physical device
 // const API_URL = "https://expo-ecommerce-th4ln.sevalla.app/api"

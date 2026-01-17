@@ -4,13 +4,16 @@ import useWishlist from "@/hooks/useWishlist";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { router } from "expo-router";
+import { useState } from "react";
 import { ActivityIndicator, Alert, ScrollView, Text, TouchableOpacity, View } from "react-native";
 
 function WishlistScreen() {
-  const { wishlist, isLoading, isError, removeFromWishlist, isRemovingFromWishlist } =
-    useWishlist();
+  const { wishlist, isLoading, isError, removeFromWishlist } = useWishlist();
+  const { addToCart } = useCart();
 
-  const { addToCart, isAddingToCart } = useCart();
+  // Track loading state per product
+  const [removingProductId, setRemovingProductId] = useState<string | null>(null);
+  const [addingToCartId, setAddingToCartId] = useState<string | null>(null);
 
   const handleRemoveFromWishlist = (productId: string, productName: string) => {
     Alert.alert("Remove from wishlist", `Remove ${productName} from wishlist`, [
@@ -18,19 +21,28 @@ function WishlistScreen() {
       {
         text: "Remove",
         style: "destructive",
-
-        onPress: () => removeFromWishlist(productId),
+        onPress: () => {
+          setRemovingProductId(productId);
+          removeFromWishlist(productId, {
+            onSettled: () => setRemovingProductId(null),
+          });
+        },
       },
     ]);
   };
 
   const handleAddToCart = (productId: string, productName: string) => {
+    setAddingToCartId(productId);
     addToCart(
       { productId, quantity: 1 },
       {
-        onSuccess: () => Alert.alert("Success", `${productName} added to cart!`),
+        onSuccess: () => {
+          Alert.alert("Success", `${productName} added to cart!`);
+          setAddingToCartId(null);
+        },
         onError: (error: any) => {
           Alert.alert("Error", error?.response?.data?.error || "Failed to add to cart");
+          setAddingToCartId(null);
         },
       }
     );
@@ -38,6 +50,7 @@ function WishlistScreen() {
 
   if (isLoading) return <LoadingUI />;
   if (isError) return <ErrorUI />;
+  if (!wishlist || wishlist.length === 0) return <EmptyUI />;
 
   return (
     <SafeScreen>
@@ -52,36 +65,22 @@ function WishlistScreen() {
         </Text>
       </View>
 
-      {wishlist.length === 0 ? (
-        <View className="flex-1 items-center justify-center px-6">
-          <Ionicons name="heart-outline" size={80} color="#666" />
-          <Text className="text-text-primary font-semibold text-xl mt-4">
-            Your wishlist is empty
-          </Text>
-          <Text className="text-text-secondary text-center mt-2">
-            Start adding products you love!
-          </Text>
-          <TouchableOpacity
-            className="bg-primary rounded-2xl px-8 py-4 mt-6"
-            activeOpacity={0.8}
-            onPress={() => router.push("/(tabs)")}
-          >
-            <Text className="text-background font-bold text-base">Browse Products</Text>
-          </TouchableOpacity>
-        </View>
-      ) : (
-        <ScrollView
-          className="flex-1"
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 100 }}
-        >
-          <View className="px-6 py-4">
-            {wishlist.map((item) => (
+      <ScrollView
+        className="flex-1"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 100 }}
+      >
+        <View className="px-6 py-4">
+          {wishlist.map((item) => {
+            const isRemovingThis = removingProductId === item._id;
+            const isAddingThisToCart = addingToCartId === item._id;
+
+            return (
               <TouchableOpacity
                 key={item._id}
                 className="bg-surface rounded-3xl overflow-hidden mb-3"
                 activeOpacity={0.8}
-                // onPress={() => router.push(`/product/${item._id}`)}
+                onPress={() => router.push(`/product/${item._id}`)}
               >
                 <View className="flex-row p-4">
                   <Image
@@ -117,9 +116,13 @@ function WishlistScreen() {
                     className="self-start bg-red-500/20 p-2 rounded-full"
                     activeOpacity={0.7}
                     onPress={() => handleRemoveFromWishlist(item._id, item.name)}
-                    disabled={isRemovingFromWishlist}
+                    disabled={isRemovingThis}
                   >
-                    <Ionicons name="trash-outline" size={20} color="#EF4444" />
+                    {isRemovingThis ? (
+                      <ActivityIndicator size="small" color="#EF4444" />
+                    ) : (
+                      <Ionicons name="trash-outline" size={20} color="#EF4444" />
+                    )}
                   </TouchableOpacity>
                 </View>
                 {item.stock > 0 && (
@@ -128,9 +131,9 @@ function WishlistScreen() {
                       className="bg-primary rounded-xl py-3 items-center"
                       activeOpacity={0.8}
                       onPress={() => handleAddToCart(item._id, item.name)}
-                      disabled={isAddingToCart}
+                      disabled={isAddingThisToCart}
                     >
-                      {isAddingToCart ? (
+                      {isAddingThisToCart ? (
                         <ActivityIndicator size="small" color="#121212" />
                       ) : (
                         <Text className="text-background font-bold">Add to Cart</Text>
@@ -139,10 +142,10 @@ function WishlistScreen() {
                   </View>
                 )}
               </TouchableOpacity>
-            ))}
-          </View>
-        </ScrollView>
-      )}
+            );
+          })}
+        </View>
+      </ScrollView>
     </SafeScreen>
   );
 }
@@ -158,7 +161,7 @@ function LoadingUI() {
         <Text className="text-text-primary text-2xl font-bold">Wishlist</Text>
       </View>
       <View className="flex-1 items-center justify-center">
-        <ActivityIndicator size="large" color="#00D9FF" />
+        <ActivityIndicator size="large" color="#1DB954" />
         <Text className="text-text-secondary mt-4">Loading wishlist...</Text>
       </View>
     </SafeScreen>
@@ -170,18 +173,47 @@ function ErrorUI() {
     <SafeScreen>
       <View className="px-6 pb-5 border-b border-surface flex-row items-center">
         <TouchableOpacity onPress={() => router.back()} className="mr-4">
-          <Ionicons name="arrow-back" size={28} color="#fff" />
+          <Ionicons name="arrow-back" size={28} color="#FFFFFF" />
         </TouchableOpacity>
         <Text className="text-text-primary text-2xl font-bold">Wishlist</Text>
       </View>
       <View className="flex-1 items-center justify-center px-6">
-        <Ionicons name="alert-circle-outline" size={64} color="#FF6B6B" />
+        <Ionicons name="alert-circle-outline" size={64} color="#EF4444" />
         <Text className="text-text-primary font-semibold text-xl mt-4">
           Failed to load wishlist
         </Text>
         <Text className="text-text-secondary text-center mt-2">
           Please check your connection and try again
         </Text>
+      </View>
+    </SafeScreen>
+  );
+}
+
+function EmptyUI() {
+  return (
+    <SafeScreen>
+      <View className="px-6 pb-5 border-b border-surface flex-row items-center">
+        <TouchableOpacity onPress={() => router.back()} className="mr-4">
+          <Ionicons name="arrow-back" size={28} color="#FFFFFF" />
+        </TouchableOpacity>
+        <Text className="text-text-primary text-2xl font-bold">Wishlist</Text>
+      </View>
+      <View className="flex-1 items-center justify-center px-6">
+        <Ionicons name="heart-outline" size={80} color="#666" />
+        <Text className="text-text-primary font-semibold text-xl mt-4">
+          Your wishlist is empty
+        </Text>
+        <Text className="text-text-secondary text-center mt-2">
+          Start adding products you love!
+        </Text>
+        <TouchableOpacity
+          className="bg-primary rounded-2xl px-8 py-4 mt-6"
+          activeOpacity={0.8}
+          onPress={() => router.push("/(tabs)")}
+        >
+          <Text className="text-background font-bold text-base">Browse Products</Text>
+        </TouchableOpacity>
       </View>
     </SafeScreen>
   );

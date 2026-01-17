@@ -4,7 +4,7 @@ import useProducts from "@/hooks/useProducts";
 
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo, useState } from "react";
-import { View, Text, ScrollView, TouchableOpacity, TextInput, Image } from "react-native";
+import { Image, RefreshControl, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
 
 const CATEGORIES = [
   { name: "All", icon: "grid-outline" as const },
@@ -18,7 +18,14 @@ const ShopScreen = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
 
-  const { data: products, isLoading, isError } = useProducts();
+  const { data: products, isLoading, isError, refetch } = useProducts();
+  const [refreshing, setRefreshing] = useState(false);
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await refetch();
+    setRefreshing(false);
+  };
 
   const filteredProducts = useMemo(() => {
     if (!products) return [];
@@ -30,7 +37,7 @@ const ShopScreen = () => {
       filtered = filtered.filter((product) => product.category === selectedCategory);
     }
 
-    // filtering by searh query
+    // filtering by search query
     if (searchQuery.trim()) {
       filtered = filtered.filter((product) =>
         product.name.toLowerCase().includes(searchQuery.toLowerCase())
@@ -46,12 +53,23 @@ const ShopScreen = () => {
         className="flex-1"
         contentContainerStyle={{ paddingBottom: 100 }}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor="#1DB954"
+            colors={["#1DB954"]}
+          />
+        }
       >
         {/* HEADER */}
         <View className="px-6 pb-4 pt-6">
           <View className="flex-row items-center justify-between mb-6">
             <View>
-              <Text className="text-text-primary text-3xl font-bold tracking-tight">ShopKart</Text>
+              <View className="flex-row items-center mb-2">
+                <Ionicons name="storefront" size={24} color="#1DB954" />
+                <Text className="text-primary font-bold text-xl ml-2">ShopKart</Text>
+              </View>
               <Text className="text-text-secondary text-sm mt-1">Browse all products</Text>
             </View>
 
