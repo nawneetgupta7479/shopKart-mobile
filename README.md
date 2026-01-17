@@ -21,10 +21,10 @@
       <td align="center"><strong>Profile</strong></td>
     </tr>
     <tr>
-      <td><img src="./screenshots/shop.png" width="200"/></td>
-      <td><img src="./screenshots/product.png" width="200"/></td>
-      <td><img src="./screenshots/cart.png" width="200"/></td>
-      <td><img src="./screenshots/profile.png" width="200"/></td>
+      <td><img src="./assets/images/shop1.png" width="200"/></td>
+      <td><img src="./assets/images/shop4.png" width="200"/></td>
+      <td><img src="./assets/images/shop2.png" width="200"/></td>
+      <td><img src="./assets/images/shop3.png" width="200"/></td>
     </tr>
   </table>
 </div>
