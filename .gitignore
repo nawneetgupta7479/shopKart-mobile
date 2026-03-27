@@ -30,6 +30,12 @@ yarn-error.*
 .DS_Store
 *.pem
 
+# Windows/System files
+desktop.ini
+Thumbs.db
+.windows
+*.lnk
+
 # local env files
 .env*.local
 
