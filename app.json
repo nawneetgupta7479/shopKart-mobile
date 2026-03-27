@@ -41,7 +41,6 @@
           }
         }
       ]
-     
     ],
     "experiments": {
       "typedRoutes": true,
@@ -52,6 +51,7 @@
       "eas": {
         "projectId": "39d551ee-d14b-41a6-90f0-58e74249f909"
       }
-    }
+    },
+    "owner": "guptajee"
   }
 }
